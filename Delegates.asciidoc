@@ -1,0 +1,57 @@
+Proposes an addition to the existing https://github.com/andi-huber/isis-2-roadmap/wiki/Supporting-Methods[Supporting Methods]
+
+Extending on the idea of providing default values for Action parameters, we could delegate to another Action, that provides the parameter value. 
+
+We are tracking this as jira issue https://issues.apache.org/jira/browse/ISIS-1509[here].
+
+# UI Design
+
+How this could look like (3 sketches, each slightly more sophisticated than the previous)
+
+## Sketch 1
+image::https://issues.apache.org/jira/secure/attachment/12924157/Slide1.PNG[Slide 1]
+## Sketch 2
+image::https://issues.apache.org/jira/secure/attachment/12924158/Slide2.PNG[Slide 2]
+## Sketch 3
+image::https://issues.apache.org/jira/secure/attachment/12924159/Slide3.PNG[Slide 3]
+
+
+# API Design
+
+## Variant 1
+
+[source,java]
+----
+@Action
+Object anAction(X, Y, Z)
+                ^
+                :
++---------------+
+:
++ 
+X delegate0AnAction(U, V, ...); // provides a value for parameter index=0 (X)
+----
+
+Takes an arbitrary list of arguments (like an action).
+
+## Variant 2
+
+[source,java]
+----
+@Action
+Object anAction(X, Y, Z) // 'master' action
+                ^
+                :
++---------------+
+: bound to param X
+:
+:   @Action
++-- X anotherAction(U, V, ...); // provides a value for parameter index=0 (X)
+----
+
+Binds an Action's result to one of the 'master' Action's parameters.
+
+But then how to declare this binding?
+
+- Also this 'delegate' Action should allow reuse for other Actions as well.
+- Also for a single parameter, it could be made possible to bind multiple 'delegate' Actions.
